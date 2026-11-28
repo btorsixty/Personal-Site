@@ -367,3 +367,5 @@
     .tracklist .track-rank{grid-column:3;grid-row:1;flex-direction:row;align-items:baseline;gap:6px;padding:4px 10px}
     .tracklist .track-rank-val{font-size:1.1rem}
   }
+  .prose figure.album-cover{margin:6px auto 40px;max-width:300px}
+  .prose figure.album-cover img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--glass-border);box-shadow:0 22px 50px -22px rgba(0,0,0,.7)}

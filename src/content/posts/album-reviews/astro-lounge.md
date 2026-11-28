@@ -7,6 +7,8 @@ dek: "On Smash Mouth's 1999 album, the hit that swallowed it whole, and a comple
 draft: false
 ---
 
+<figure class="album-cover"><img src="/images/albums/astro-lounge.png" alt="Cover of Astro Lounge by Smash Mouth" width="300" height="300" /><figcaption>Smash Mouth, <em>Astro Lounge</em> (Interscope, 1999)</figcaption></figure>
+
 *The first in my Musical Musings - Album Reviews Series*
 
 A little about where I'm coming from, since this is the first of these. My listening doesn't sit in one place for very long, and in any given week it might be Billy Joel (my favorite), Buena Vista Social Club when my Spanish roots come calling, a classical piano record, or a classic country album played right after something from the yacht rock canon. A lot of it comes out of the seventies, a good share of it is folk, Americana and singer-songwriters, some of it is left over from the emo and alt rock days, and I love a good time signature change wherever I can find one. Expect the albums in this series to cross genres and popularity, from records everybody owns to ones hardly anybody remembers, and I'm happy to be starting with this one.
