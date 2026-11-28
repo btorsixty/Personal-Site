@@ -6,7 +6,7 @@ const sectionTitle = { 'longform': 'Longform', 'short-articles': 'Short Articles
 const domain = domainMap[section] || 'Professional';
 const domainHref = domain === 'Personal' ? '/#personal' : '/#professional';
 const active = domain === 'Personal' ? 'personal' : 'professional';
-const dateStr = date ? new Date(date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '';
+const dateStr = date ? new Date(date).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
 ---
 <BaseLayout title={title} description={description} active={active} bodyClass="reading">
   <div class="progress" id="progress"></div>

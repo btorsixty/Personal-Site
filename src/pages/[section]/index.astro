@@ -25,7 +25,7 @@ const categories = [...new Set(posts.map((p) => p.data.category).filter(Boolean)
 const years = [...new Set(posts.map((p) => new Date(p.data.date).getFullYear()))].sort((a, b) => b - a);
 const domainHref = domain === 'Personal' ? '/#personal' : '/#professional';
 const active = domain === 'Personal' ? 'personal' : 'professional';
-const fmt = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+const fmt = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 <BaseLayout title={title + ' \u2014 Ben L Torres'} description={intro} active={active}>
   <header class="wrap page-head reveal">
