@@ -245,8 +245,13 @@
   .recent .domain-head .label{color:var(--sage-glow)}
   .recent .list{padding-bottom:0}
   .entry .body p{color:var(--mist-dim);font-size:.96rem;margin:0;max-width:60ch}
-  .entry .etag{font-family:var(--serif);font-size:.92rem;font-style:italic;color:var(--oak);white-space:nowrap;padding-top:7px}
+  .entry .etag{font-family:var(--serif);font-size:.92rem;font-style:italic;color:var(--oak);white-space:nowrap;padding-top:7px;text-align:right}
+  .entry .etag .dom{display:block;margin-top:5px;font-style:normal;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mist-dim)}
+  .entry .etag .dom.professional{color:var(--sage-glow)}
+  .entry .etag .dom.personal{color:var(--oak)}
   @media(max-width:720px){
+    .entry .etag{text-align:left}
+    .entry .etag .dom{display:inline;margin:0 0 0 10px}
     .entry{grid-template-columns:1fr;gap:8px}
     .entry .date{padding-top:0;order:-1}
     .entry .etag{padding-top:2px}

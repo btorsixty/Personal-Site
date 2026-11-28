@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getFeed, fmtMonth } from '../lib/feed';
+import { getFeed, fmtMonth, DOMAIN_LABEL } from '../lib/feed';
 import { Image } from 'astro:assets';
 import portrait from '../assets/ben-piano.jpg';
 const feed = await getFeed();
@@ -71,7 +71,7 @@ const ext = (i) => (i.external ? { target: '_blank', rel: 'noopener' } : {});
                 <h3>{i.title}</h3>
                 {i.summary && <p>{i.summary}</p>}
               </div>
-              <span class="etag">{i.type}</span>
+              <span class="etag">{i.type}<small class={`dom ${i.domain}`}>{DOMAIN_LABEL[i.domain]}</small></span>
             </a>
           ))}
         </div>

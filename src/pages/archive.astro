@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FilterBar from '../components/FilterBar.astro';
-import { getFeed, fmtMonth } from '../lib/feed';
+import { getFeed, fmtMonth, DOMAIN_LABEL } from '../lib/feed';
 
 const items = await getFeed();
 const order = ['Longform', 'Short Article', 'Collaboration', 'Project', 'Musing', 'Album Review', 'Personal Project'];
@@ -35,7 +35,7 @@ const years = [...new Set(items.map((i) => new Date(i.date).getUTCFullYear()))].
           <h2>{i.title}</h2>
           {i.summary && <p>{i.summary}</p>}
         </div>
-        <span class="etag">{i.type}</span>
+        <span class="etag">{i.type}<small class={`dom ${i.domain}`}>{DOMAIN_LABEL[i.domain]}</small></span>
       </a>
     ))}
   </main>

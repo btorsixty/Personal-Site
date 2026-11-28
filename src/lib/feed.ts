@@ -13,7 +13,15 @@ export interface FeedItem {
   /** Human label, e.g. "Longform", "Musing", "Project". */
   type: string;
   group: Group;
+  /** Which half of the site the item sits under. */
+  domain: Domain;
 }
+
+export type Domain = 'professional' | 'personal';
+export const DOMAIN_LABEL: Record<Domain, string> = { professional: 'Professional', personal: 'Personal' };
+
+const PERSONAL_GROUPS: Group[] = ['musings', 'album-reviews', 'personal-projects'];
+const domainOf = (group: Group): Domain => (PERSONAL_GROUPS.includes(group) ? 'personal' : 'professional');
 
 const POST_TYPE: Record<string, string> = {
   longform: 'Longform',
@@ -27,7 +35,7 @@ const POST_TYPE: Record<string, string> = {
 export async function getFeed(): Promise<FeedItem[]> {
   const posts = await getCollection('posts', isVisible);
   const projects = await getCollection('projects', ({ data }) => !data.draft);
-  const items: FeedItem[] = [
+  const items: Omit<FeedItem, 'domain'>[] = [
     ...posts.map((p) => ({
       title: p.data.title,
       summary: p.data.dek,
@@ -50,7 +58,7 @@ export async function getFeed(): Promise<FeedItem[]> {
       };
     }),
   ];
-  return items.sort((a, b) => b.date.valueOf() - a.date.valueOf());
+  return items.map((i) => ({ ...i, domain: domainOf(i.group) })).sort((a, b) => b.date.valueOf() - a.date.valueOf());
 }
 
 export const fmtMonth = (d: Date) => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
