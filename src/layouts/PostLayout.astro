@@ -46,5 +46,21 @@ const dateStr = date ? new Date(date).toLocaleDateString('en-US', { month: 'shor
     addEventListener('scroll', upd, { passive: true });
     addEventListener('resize', upd);
     upd();
+
+    // Album reviews: swap a tile's "Play on Spotify" link for the compact player on click,
+    // so the page doesn't load fifteen players up front. Without JS the link opens Spotify.
+    document.querySelectorAll('a.track-play[data-spotify]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        const f = document.createElement('iframe');
+        f.className = 'track-embed';
+        f.src = 'https://open.spotify.com/embed/track/' + a.dataset.spotify + '?utm_source=generator&theme=0';
+        f.title = 'Spotify player: ' + (a.dataset.title || 'track');
+        f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+        f.loading = 'lazy';
+        a.replaceWith(f);
+      });
+    });
   </script>
 </BaseLayout>
