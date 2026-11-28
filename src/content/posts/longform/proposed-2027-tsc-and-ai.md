@@ -28,7 +28,7 @@ Some of this is consolidation and some of it is new organization. Risk assessmen
 
 One under-the-radar change is still worth noting: the draft no longer references COSO. The 2017 criteria were built around COSO's 17 principles for CC1 through CC5, with supplemental criteria added on top, and the 2027 version stands alone. The departure from COSO could indicate that ASEC can now move on its own timeline, a potential signal of a much more continually evolving framework.
 
-In practical terms, every control matrix mapped to the 2017 numbering will need remapping, which means adjustments for internal compliance programs and audit firms alike, and teams should be prepared for some disruption to their annual SOC II programs. Now, to address the LLM in the room.
+In practical terms, every control matrix mapped to the 2017 numbering will need remapping, which means adjustments for internal compliance programs and audit firms alike, and teams should be prepared for some disruption to their annual SOC II programs. To help with that, I've put together an [interactive crosswalk](/tsc-2027) that traces where each 2017 criterion lands in the 2027 draft. Now, to address the LLM in the room.
 
 ## Where Does AI Come Into Play?
 

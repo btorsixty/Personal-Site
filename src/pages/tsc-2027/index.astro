@@ -16,7 +16,7 @@ const maxAi = Math.max(...aiRows.map((r) => r.count));
 const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</g, '\\u003c');
 ---
 <BaseLayout
-  title="The 2027 TSC crosswalk — Ben L Torres"
+  title="Trust Services Criteria Crosswalk: 2017 to Proposed 2027 — Ben L Torres"
   description="An interactive map of where each 2017 SOC II common criterion lands in the proposed 2027 Trust Services Criteria, and where the new AI points of focus sit."
   active="professional"
 >
@@ -28,7 +28,8 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
         <a href="/projects">Projects</a><span class="sep">/</span>
         <span class="here">TSC crosswalk</span>
       </div>
-      <h1>From 33 to <em>20</em></h1>
+      <h1>Trust Services Criteria <em>Crosswalk</em></h1>
+      <p class="xw-kicker">2017 common criteria to the proposed 2027 common criteria</p>
       <p class="intro">The proposed 2027 Trust Services Criteria cut the common criteria from 33 to 20 and regroup them into eight series. This map traces where each 2017 criterion ended up, so you can see what was merged, what was split apart and where the new AI points of focus landed. Select any criterion to follow it across.</p>
     </header>
 
@@ -120,8 +121,8 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
     </main>
 
     <section class="wrap xw-where reveal" aria-labelledby="xw-where-h">
-      <h2 id="xw-where-h">Where the AI points of focus land</h2>
-      <p class="xw-sub">Points of focus that mention AI, by criterion. The common criteria carry most of them, and Processing Integrity carries the most of the optional categories.</p>
+      <h2 id="xw-where-h">AI-Related Points of Focus by Criterion</h2>
+      <p class="xw-sub">The number of points of focus in the October 27, 2026 exposure draft that reference AI, listed by criterion. Select a common criterion to view it in the crosswalk above.</p>
       <ol class="xw-bars">
         {aiRows.map((r) => (
           <li>
@@ -282,7 +283,10 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
   .xw .s-CC1{--c:var(--s1)} .xw .s-CC2{--c:var(--s2)} .xw .s-CC3{--c:var(--s3)} .xw .s-CC4{--c:var(--s4)}
   .xw .s-CC5{--c:var(--s5)} .xw .s-CC6{--c:var(--s6)} .xw .s-CC7{--c:var(--s7)} .xw .s-CC8{--c:var(--s8)}
   .xw .page-head h1 em{font-style:italic;color:var(--sage-glow)}
+  .xw .page-head{padding-left:28px;padding-right:28px}
+  @media(max-width:560px){.xw .page-head{padding-left:20px;padding-right:20px}}
   .xw .page-head .intro{max-width:62ch}
+  .xw-kicker{font-size:1.15rem;font-style:italic;color:var(--oak);margin:-4px 0 18px}
 
   /* stats */
   .xw-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-bottom:clamp(30px,5vw,48px)}
