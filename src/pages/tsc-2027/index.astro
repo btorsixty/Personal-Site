@@ -1,0 +1,412 @@
+---
+// Interactive crosswalk from the 2017 Trust Services Criteria to the proposed 2027 criteria.
+// Data and sourcing notes live in src/data/tsc-crosswalk.ts.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { OLD, NEW, OLD_SERIES, NEW_SERIES, AI_OTHER } from '../../data/tsc-crosswalk';
+
+const oldBySeries = Object.keys(OLD_SERIES).map((s) => ({ s, name: OLD_SERIES[s], items: OLD.filter((o) => o.series === s) }));
+const newBySeries = Object.keys(NEW_SERIES).map((s) => ({ s, name: NEW_SERIES[s], items: NEW.filter((n) => n.series === s) }));
+const sourcesOf = (id: string) => OLD.flatMap((o) => o.to.filter((t) => t.id === id).map((t) => ({ ...o, strength: t.strength })));
+const aiTotal = NEW.reduce((n, c) => n + c.ai.length, 0) + AI_OTHER.reduce((n, c) => n + c.ai.length, 0);
+const aiRows = [
+  ...NEW.filter((c) => c.ai.length).map((c) => ({ id: c.id, name: c.name, group: NEW_SERIES[c.series], count: c.ai.length, common: true })),
+  ...AI_OTHER.map((c) => ({ id: c.id, name: c.name, group: c.category, count: c.ai.length, common: false })),
+];
+const maxAi = Math.max(...aiRows.map((r) => r.count));
+const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</g, '\\u003c');
+---
+<BaseLayout
+  title="The 2027 TSC crosswalk — Ben L Torres"
+  description="An interactive map of where each 2017 SOC II common criterion lands in the proposed 2027 Trust Services Criteria, and where the new AI points of focus sit."
+  active="professional"
+>
+  <div class="xw" id="xw" data-view="flow">
+    <header class="wrap page-head reveal">
+      <div class="crumb">
+        <a href="/">Home</a><span class="sep">/</span>
+        <a href="/#professional">Professional</a><span class="sep">/</span>
+        <a href="/projects">Projects</a><span class="sep">/</span>
+        <span class="here">TSC crosswalk</span>
+      </div>
+      <h1>From 33 to <em>20</em></h1>
+      <p class="intro">The proposed 2027 Trust Services Criteria cut the common criteria from 33 to 20 and regroup them into eight series. This map traces where each 2017 criterion ended up, so you can see what was merged, what was split apart and where the new AI points of focus landed. Select any criterion to follow it across.</p>
+    </header>
+
+    <section class="wrap xw-stats" aria-label="The changes in numbers">
+      <div class="glass xw-stat reveal"><span class="xw-num">33 <i>&rarr;</i> 20</span><span class="xw-lab">Common criteria</span></div>
+      <div class="glass xw-stat reveal"><span class="xw-num">9 <i>&rarr;</i> 8</span><span class="xw-lab">Series, with vendor management promoted to its own</span></div>
+      <div class="glass xw-stat reveal"><span class="xw-num">{aiTotal}</span><span class="xw-lab">Points of focus that mention AI, by my count</span></div>
+      <div class="glass xw-stat reveal"><span class="xw-num">17 <i>&rarr;</i> 0</span><span class="xw-lab">COSO principles the criteria are built on</span></div>
+    </section>
+
+    <main class="wrap">
+      <div class="xw-bar">
+        <nav class="xw-tabs glass" aria-label="Views">
+          <button type="button" data-view-btn="flow" aria-pressed="true">Flow</button>
+          <button type="button" data-view-btn="list" aria-pressed="false">List</button>
+        </nav>
+        <button type="button" class="chip-btn xw-ai-btn" id="xw-ai" aria-pressed="false">Highlight AI points of focus</button>
+        <div class="xw-legend" aria-hidden="true">
+          <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" class="lg-solid" /></svg>Mostly carries over</span>
+          <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" class="lg-dash" /></svg>Partly folded in</span>
+        </div>
+      </div>
+
+      <div class="xw-flow" id="xw-flow">
+        <svg class="xw-lines" id="xw-lines" aria-hidden="true"></svg>
+        <div class="xw-col xw-old">
+          <p class="xw-colhead">2017 criteria <span>33</span></p>
+          {oldBySeries.map((g) => (
+            <div class="xw-group">
+              <p class="xw-ghead"><b>{g.s}</b> {g.name}</p>
+              {g.items.map((o) => (
+                <button type="button" class="xw-node" data-side="old" data-id={o.id} aria-pressed="false">
+                  <span class="xw-id">{o.id}</span><span class="xw-name">{o.name}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div class="xw-gutter" aria-hidden="true"></div>
+        <div class="xw-col xw-new">
+          <p class="xw-colhead">2027 criteria <span>20</span></p>
+          {newBySeries.map((g) => (
+            <div class={`xw-group s-${g.s}`}>
+              <p class="xw-ghead"><b>{g.s}</b> {g.name}</p>
+              {g.items.map((n) => (
+                <button type="button" class={`xw-node s-${n.series}`} data-side="new" data-id={n.id} data-ai={n.ai.length} aria-pressed="false">
+                  <span class="xw-id">{n.id}</span><span class="xw-name">{n.name}</span>
+                  {n.ai.length > 0 && <span class="xw-aib" title={`${n.ai.length} AI point${n.ai.length > 1 ? 's' : ''} of focus`}>AI {n.ai.length}</span>}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+        <aside class="xw-detail glass" id="xw-detail" aria-live="polite">
+          <div class="xw-empty">
+            <p class="xw-dk">How to read this</p>
+            <p>Each line runs from a 2017 criterion to the 2027 criterion that picked up its intent. A solid line means most of it carried over, and a dashed line means part of it was folded in somewhere else.</p>
+            <p>Hover over a criterion to trace it, or select one to pin it here with the details.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="xw-list" id="xw-list">
+        {newBySeries.map((g) => (
+          <section class={`xw-lgroup s-${g.s}`}>
+            <h2><b>{g.s}</b> {g.name}</h2>
+            {g.items.map((n) => (
+              <article class="xw-card glass" data-ai={n.ai.length}>
+                <p class="xw-card-id">{n.id}{n.isNew && <span class="xw-new-tag">{n.isNew}</span>}</p>
+                <h3>{n.name}</h3>
+                <p class="xw-card-sum">{n.summary}</p>
+                <p class="xw-dk">From 2017</p>
+                <ul class="xw-from">
+                  {sourcesOf(n.id).map((o) => (
+                    <li class={o.strength}><b>{o.id}</b> {o.name}{o.strength === 'partial' && <i> (in part)</i>}</li>
+                  ))}
+                </ul>
+                {n.ai.length > 0 && (
+                  <Fragment>
+                    <p class="xw-dk ai">AI points of focus</p>
+                    <ul class="xw-ai-list">{n.ai.map((a) => <li>{a}</li>)}</ul>
+                  </Fragment>
+                )}
+              </article>
+            ))}
+          </section>
+        ))}
+      </div>
+    </main>
+
+    <section class="wrap xw-where reveal" aria-labelledby="xw-where-h">
+      <h2 id="xw-where-h">Where the AI points of focus land</h2>
+      <p class="xw-sub">Points of focus that mention AI, by criterion. The common criteria carry most of them, and Processing Integrity carries the most of the optional categories.</p>
+      <ol class="xw-bars">
+        {aiRows.map((r) => (
+          <li>
+            <button type="button" class="xw-bar-row" data-jump={r.common ? r.id : undefined} disabled={!r.common}>
+              <span class="xw-bar-id">{r.id}</span>
+              <span class="xw-bar-name">{r.name}<i>{r.group}</i></span>
+              <span class="xw-bar-track"><span class="xw-bar-fill" style={`width:${(r.count / maxAi) * 100}%`}></span></span>
+              <span class="xw-bar-n">{r.count}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="wrap xw-notes reveal" aria-label="About this map">
+      <div class="xw-note">
+        <p><b>About this map:</b> the AICPA hasn't published an official crosswalk, so the links are my reading of the October 27, 2026 exposure draft, based on where each 2017 criterion's intent and points of focus reappear. The 2027 criteria are still a proposal, comments are open until January 15, 2027, and the final version may change. Criterion summaries are paraphrased.</p>
+      </div>
+      <a class="btn ghost" href="/longform/proposed-2027-tsc-and-ai">Read the full breakdown &rarr;</a>
+    </section>
+  </div>
+
+  <script is:inline set:html={`window.XW=${payload};`}></script>
+  <script is:inline>
+  (() => {
+    const { OLD, NEW, OLD_SERIES, NEW_SERIES } = window.XW;
+    const root = document.getElementById('xw');
+    const flow = document.getElementById('xw-flow');
+    const svg = document.getElementById('xw-lines');
+    const detail = document.getElementById('xw-detail');
+    const emptyHTML = detail.innerHTML;
+    const NS = 'http://www.w3.org/2000/svg';
+    const oldById = Object.fromEntries(OLD.map((o) => [o.id, o]));
+    const newById = Object.fromEntries(NEW.map((n) => [n.id, n]));
+    const links = OLD.flatMap((o) => o.to.map((t) => ({ from: o.id, to: t.id, strength: t.strength })));
+    const node = (side, id) => flow.querySelector(`.xw-node[data-side="${side}"][data-id="${id}"]`);
+    let pinned = null;
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    function draw() {
+      if (root.dataset.view !== 'flow' || flow.offsetParent === null) return;
+      const box = flow.getBoundingClientRect();
+      svg.setAttribute('width', box.width);
+      svg.setAttribute('height', box.height);
+      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+      svg.textContent = '';
+      for (const l of links) {
+        const a = node('old', l.from).getBoundingClientRect();
+        const b = node('new', l.to).getBoundingClientRect();
+        const x1 = a.right - box.left, y1 = a.top + a.height / 2 - box.top;
+        const x2 = b.left - box.left, y2 = b.top + b.height / 2 - box.top;
+        const dx = Math.max(40, (x2 - x1) * 0.5);
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`);
+        path.setAttribute('class', `xw-link ${l.strength} s-${newById[l.to].series}`);
+        path.dataset.from = l.from;
+        path.dataset.to = l.to;
+        svg.appendChild(path);
+      }
+      paint(pinned);
+    }
+
+    function related(sel) {
+      if (!sel) return null;
+      if (sel.side === 'old') return { old: new Set([sel.id]), neu: new Set(oldById[sel.id].to.map((t) => t.id)) };
+      return { old: new Set(links.filter((l) => l.to === sel.id).map((l) => l.from)), neu: new Set([sel.id]) };
+    }
+
+    function paint(sel) {
+      const r = related(sel);
+      flow.classList.toggle('has-sel', !!r);
+      flow.querySelectorAll('.xw-node').forEach((el) => {
+        const on = r && (el.dataset.side === 'old' ? r.old : r.neu).has(el.dataset.id);
+        el.classList.toggle('is-on', !!on);
+      });
+      svg.querySelectorAll('.xw-link').forEach((p) => {
+        const on = r && (sel.side === 'old' ? p.dataset.from === sel.id : p.dataset.to === sel.id);
+        p.classList.toggle('is-on', !!on);
+      });
+    }
+
+    function showDetail(sel) {
+      flow.querySelectorAll('.xw-node').forEach((el) => el.setAttribute('aria-pressed', String(!!sel && el.dataset.side === sel.side && el.dataset.id === sel.id)));
+      if (!sel) { detail.innerHTML = emptyHTML; return; }
+      if (sel.side === 'old') {
+        const o = oldById[sel.id];
+        detail.innerHTML = `<p class="xw-dk">2017 &middot; ${esc(OLD_SERIES[o.series])}</p>
+          <h3><span>${o.id}</span> ${esc(o.name)}</h3>
+          ${o.note ? `<p class="xw-dnote">${esc(o.note)}</p>` : ''}
+          <p class="xw-dk">Now lives in</p>
+          <ul class="xw-from">${o.to.map((t) => `<li class="${t.strength}"><b>${t.id}</b> ${esc(newById[t.id].name)}${t.strength === 'partial' ? ' <i>(in part)</i>' : ''}</li>`).join('')}</ul>`;
+      } else {
+        const n = newById[sel.id];
+        const src = links.filter((l) => l.to === n.id);
+        detail.innerHTML = `<p class="xw-dk">2027 &middot; ${esc(NEW_SERIES[n.series])}</p>
+          <h3><span>${n.id}</span> ${esc(n.name)}</h3>
+          <p>${esc(n.summary)}</p>
+          ${n.isNew ? `<p class="xw-dnote">${esc(n.isNew)}</p>` : ''}
+          <p class="xw-dk">From 2017</p>
+          <ul class="xw-from">${src.map((l) => `<li class="${l.strength}"><b>${l.from}</b> ${esc(oldById[l.from].name)}${l.strength === 'partial' ? ' <i>(in part)</i>' : ''}</li>`).join('')}</ul>
+          ${n.ai.length ? `<p class="xw-dk ai">AI points of focus</p><ul class="xw-ai-list">${n.ai.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}`;
+      }
+    }
+
+    flow.addEventListener('mouseover', (e) => { const b = e.target.closest('.xw-node'); if (b) paint({ side: b.dataset.side, id: b.dataset.id }); });
+    flow.addEventListener('mouseleave', () => paint(pinned));
+    flow.addEventListener('focusin', (e) => { const b = e.target.closest('.xw-node'); if (b) paint({ side: b.dataset.side, id: b.dataset.id }); });
+    flow.addEventListener('focusout', () => paint(pinned));
+    flow.addEventListener('click', (e) => {
+      const b = e.target.closest('.xw-node');
+      if (!b) return;
+      const sel = { side: b.dataset.side, id: b.dataset.id };
+      pinned = pinned && pinned.side === sel.side && pinned.id === sel.id ? null : sel;
+      showDetail(pinned);
+      paint(pinned);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pinned) { pinned = null; showDetail(null); paint(null); } });
+
+    const aiBtn = document.getElementById('xw-ai');
+    aiBtn.addEventListener('click', () => {
+      const on = !root.classList.contains('ai-mode');
+      root.classList.toggle('ai-mode', on);
+      aiBtn.setAttribute('aria-pressed', String(on));
+      aiBtn.classList.toggle('active', on);
+    });
+
+    function setView(v) {
+      root.dataset.view = v;
+      document.querySelectorAll('[data-view-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewBtn === v)));
+      draw();
+    }
+    document.querySelectorAll('[data-view-btn]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.viewBtn)));
+
+    document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => {
+      if (window.matchMedia('(max-width: 899px)').matches) setView('list');
+      else {
+        setView('flow');
+        pinned = { side: 'new', id: b.dataset.jump };
+        showDetail(pinned);
+        paint(pinned);
+        node('new', b.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }));
+
+    new ResizeObserver(() => draw()).observe(flow);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    addEventListener('load', draw);
+    draw();
+  })();
+  </script>
+</BaseLayout>
+
+<style is:global>
+  .xw{
+    --s1:#8fd0a8; --s2:#86bde6; --s3:#e3ab62; --s4:#b49cf2; --s5:#7fd6c4; --s6:#ef8c7a; --s7:#c79a68; --s8:#d8cf7a;
+    --ai:#f0c674;
+  }
+  .xw .s-CC1{--c:var(--s1)} .xw .s-CC2{--c:var(--s2)} .xw .s-CC3{--c:var(--s3)} .xw .s-CC4{--c:var(--s4)}
+  .xw .s-CC5{--c:var(--s5)} .xw .s-CC6{--c:var(--s6)} .xw .s-CC7{--c:var(--s7)} .xw .s-CC8{--c:var(--s8)}
+  .xw .page-head h1 em{font-style:italic;color:var(--sage-glow)}
+  .xw .page-head .intro{max-width:62ch}
+
+  /* stats */
+  .xw-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-bottom:clamp(30px,5vw,48px)}
+  .xw-stat{padding:22px 22px 20px;display:flex;flex-direction:column;gap:8px}
+  .xw-num{font-size:clamp(1.8rem,3.4vw,2.4rem);font-weight:400;letter-spacing:-.01em;color:var(--mist);line-height:1.1}
+  .xw-num i{font-style:normal;color:var(--oak);font-size:.8em}
+  .xw-lab{font-size:.9rem;color:var(--mist-dim);line-height:1.45}
+
+  /* toolbar */
+  .xw-bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-bottom:22px}
+  .xw-tabs{display:flex;gap:6px;padding:6px;border-radius:14px}
+  .xw-tabs button{font-family:var(--serif);font-size:.92rem;color:var(--mist-dim);background:none;border:0;border-radius:10px;padding:8px 16px;cursor:pointer;transition:color .25s,background .25s}
+  .xw-tabs button:hover{color:var(--mist)}
+  .xw-tabs button[aria-pressed="true"]{color:var(--forest-abyss);background:var(--sage-glow);font-weight:600}
+  .xw-ai-btn.active{background:var(--ai);border-color:var(--ai);color:var(--forest-abyss)}
+  .xw-legend{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-size:.86rem;font-style:italic;color:var(--mist-dim)}
+  .xw-legend span{display:inline-flex;align-items:center;gap:8px}
+  .xw-legend line{stroke:var(--mist-dim);stroke-width:2}
+  .xw-legend .lg-dash{stroke-dasharray:4 4}
+
+  /* flow */
+  .xw-flow{position:relative;display:grid;grid-template-columns:minmax(230px,280px) minmax(90px,1fr) minmax(250px,300px) 300px;gap:0 14px;align-items:start;padding-bottom:30px}
+  .xw-lines{position:absolute;inset:0;pointer-events:none;overflow:visible}
+  .xw-col{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px}
+  .xw-colhead{margin:0 0 4px;font-size:1.05rem;font-style:italic;color:var(--oak)}
+  .xw-colhead span{font-style:normal;color:var(--mist-dim);font-size:.85rem;margin-left:6px}
+  .xw-group{display:flex;flex-direction:column;gap:5px}
+  .xw-ghead{margin:0 0 2px;font-size:.84rem;color:var(--mist-dim)}
+  .xw-ghead b{font-weight:600;color:var(--mist);margin-right:4px}
+  .xw-new .xw-ghead b{color:var(--c)}
+  .xw-node{display:flex;align-items:baseline;gap:9px;width:100%;text-align:left;font-family:var(--serif);font-size:.86rem;line-height:1.3;
+    color:var(--mist);background:rgba(255,255,255,.035);border:1px solid var(--glass-border);border-radius:10px;padding:7px 10px;cursor:pointer;
+    transition:opacity .25s,border-color .25s,background .25s,box-shadow .25s}
+  .xw-node:hover,.xw-node:focus-visible{border-color:var(--mist-dim);background:rgba(255,255,255,.07);outline:none}
+  .xw-new .xw-node{border-left:3px solid var(--c)}
+  .xw-id{flex:none;font-variant-numeric:tabular-nums;font-weight:600;color:var(--mist-dim);min-width:3.1em}
+  .xw-new .xw-id{color:var(--c)}
+  .xw-name{flex:1}
+  .xw-aib{display:none;flex:none;font-size:.7rem;font-weight:600;color:var(--forest-abyss);background:var(--ai);border-radius:99px;padding:1px 7px;align-self:center}
+  .xw-node[aria-pressed="true"]{border-color:var(--sage-glow);box-shadow:0 0 0 1px var(--sage-glow)}
+  .xw-flow.has-sel .xw-node:not(.is-on){opacity:.3}
+  .xw-flow.has-sel .xw-node.is-on{background:rgba(255,255,255,.09)}
+
+  .xw-link{fill:none;stroke:var(--c);stroke-width:1.4;opacity:.38;transition:opacity .25s,stroke-width .25s}
+  .xw-link.partial{stroke-dasharray:5 5}
+  .xw-flow.has-sel .xw-link{opacity:.06}
+  .xw-flow.has-sel .xw-link.is-on{opacity:1;stroke-width:2.4}
+
+  .ai-mode .xw-aib{display:inline-block}
+  .ai-mode .xw-new .xw-node[data-ai="0"]{opacity:.35}
+  .ai-mode .xw-new .xw-node:not([data-ai="0"]){box-shadow:0 0 18px -6px var(--ai);border-color:rgba(240,198,116,.55)}
+  .ai-mode .xw-card[data-ai="0"]{opacity:.45}
+
+  /* detail panel */
+  .xw-detail{position:sticky;top:96px;padding:22px 22px 20px;font-size:.93rem;line-height:1.58;color:#dbe6dd;max-height:calc(100vh - 120px);overflow:auto}
+  .xw-detail h3{font-weight:500;font-size:1.22rem;line-height:1.3;color:var(--mist);margin:0 0 12px}
+  .xw-detail h3 span{color:var(--sage-glow);font-weight:600;margin-right:4px}
+  .xw-detail p{margin:0 0 14px}
+  .xw-dk{font-size:.85rem;font-style:italic;color:var(--oak) !important;margin:18px 0 8px !important}
+  .xw-detail .xw-dk:first-child{margin-top:0 !important}
+  .xw-dk.ai{color:var(--ai) !important}
+  .xw-dnote{padding:10px 12px;border-left:2px solid var(--oak);background:rgba(255,255,255,.03);border-radius:0 8px 8px 0;color:var(--mist-dim)}
+  .xw-from,.xw-ai-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .xw-from li{padding-left:14px;border-left:2px solid var(--sage-glow)}
+  .xw-from li.partial{border-left-style:dashed;border-left-color:var(--mist-dim)}
+  .xw-from b{font-weight:600;margin-right:4px}
+  .xw-from i{color:var(--mist-dim)}
+  .xw-ai-list li{position:relative;padding-left:18px}
+  .xw-ai-list li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:2px;background:var(--ai);transform:rotate(45deg)}
+
+  /* list view */
+  .xw-list{display:none;padding-bottom:30px}
+  .xw[data-view="list"] .xw-flow{display:none}
+  .xw[data-view="list"] .xw-list{display:block}
+  .xw-lgroup{margin-bottom:34px}
+  .xw-lgroup h2{font-weight:400;font-size:1.4rem;margin:0 0 14px}
+  .xw-lgroup h2 b{color:var(--c);font-weight:600;margin-right:6px}
+  .xw-lgroup{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .xw-lgroup h2{grid-column:1/-1}
+  .xw-card{padding:20px 20px 18px;border-left:3px solid var(--c);font-size:.93rem;line-height:1.55}
+  .xw-card h3{font-weight:500;font-size:1.15rem;margin:0 0 8px;color:var(--mist)}
+  .xw-card-id{margin:0 0 6px;font-weight:600;color:var(--c);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .xw-new-tag{font-weight:400;font-style:italic;font-size:.82rem;color:var(--oak)}
+  .xw-card-sum{color:var(--mist-dim);margin:0 0 4px}
+
+  /* where AI lands */
+  .xw-where{padding-top:clamp(30px,5vw,60px);padding-bottom:clamp(20px,4vw,40px)}
+  .xw-where h2{font-weight:400;font-size:clamp(1.6rem,3vw,2.1rem);letter-spacing:-.01em;margin:0 0 10px}
+  .xw-sub{color:var(--mist-dim);max-width:62ch;margin:0 0 22px}
+  .xw-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-width:860px}
+  .xw-bar-row{display:grid;grid-template-columns:4.2em minmax(0,1.4fr) minmax(80px,1fr) 1.6em;gap:14px;align-items:center;width:100%;
+    font-family:var(--serif);font-size:.9rem;color:var(--mist);text-align:left;background:none;border:0;border-radius:10px;padding:8px 10px;cursor:pointer;transition:background .25s}
+  .xw-bar-row:hover:not(:disabled),.xw-bar-row:focus-visible{background:rgba(255,255,255,.05);outline:none}
+  .xw-bar-row:disabled{cursor:default;color:var(--mist)}
+  .xw-bar-id{font-weight:600;color:var(--ai);font-variant-numeric:tabular-nums}
+  .xw-bar-name i{display:block;font-size:.78rem;color:var(--mist-dim)}
+  .xw-bar-track{height:8px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+  .xw-bar-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--oak),var(--ai))}
+  .xw-bar-n{text-align:right;color:var(--mist-dim);font-variant-numeric:tabular-nums}
+
+  /* notes */
+  .xw-notes{display:flex;flex-direction:column;align-items:flex-start;gap:22px;padding-bottom:clamp(40px,6vw,70px)}
+  .xw-note{max-width:780px;padding:15px 18px;border:1px dashed var(--glass-border);border-radius:14px;font-size:.92rem;line-height:1.6;color:var(--mist-dim)}
+  .xw-note p{margin:0}
+  .xw-note b{color:var(--oak);font-weight:600}
+
+  @media(max-width:1180px){
+    .xw-flow{grid-template-columns:minmax(220px,270px) minmax(80px,1fr) minmax(240px,290px)}
+    .xw-detail{grid-column:1/-1;position:static;max-height:none;margin-top:24px}
+  }
+  @media(max-width:899px){
+    .xw-tabs{display:none}
+    .xw .xw-flow{display:none}
+    .xw .xw-list{display:block}
+    .xw-legend{display:none}
+    .xw-stats{grid-template-columns:1fr 1fr}
+    .xw-lgroup{grid-template-columns:1fr}
+  }
+  @media(max-width:520px){
+    .xw-stats{grid-template-columns:1fr}
+    .xw-bar-row{grid-template-columns:3.6em minmax(0,1fr) 1.4em}
+    .xw-bar-track{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .xw-node,.xw-link{transition:none}
+  }
+</style>
