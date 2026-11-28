@@ -4,7 +4,7 @@ import FilterBar from '../components/FilterBar.astro';
 import { getFeed, fmtMonth } from '../lib/feed';
 
 const items = await getFeed();
-const order = ['Longform', 'Short Article', 'Collaboration', 'Project', 'Musing', 'Personal Project'];
+const order = ['Longform', 'Short Article', 'Collaboration', 'Project', 'Musing', 'Album Review', 'Personal Project'];
 const types = order.filter((t) => items.some((i) => i.type === t));
 const years = [...new Set(items.map((i) => new Date(i.date).getUTCFullYear()))].sort((a, b) => b - a);
 ---

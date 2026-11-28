@@ -1,8 +1,8 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 const { title, description = '', section, category, date } = Astro.props;
-const domainMap = { 'longform': 'Professional', 'short-articles': 'Professional', 'collaborations': 'Professional', 'musings': 'Personal' };
-const sectionTitle = { 'longform': 'Longform', 'short-articles': 'Short Articles', 'collaborations': 'Collaborations', 'musings': 'Musings' };
+const domainMap = { 'longform': 'Professional', 'short-articles': 'Professional', 'collaborations': 'Professional', 'musings': 'Personal', 'album-reviews': 'Personal' };
+const sectionTitle = { 'longform': 'Longform', 'short-articles': 'Short Articles', 'collaborations': 'Collaborations', 'musings': 'Musings', 'album-reviews': 'Album Reviews' };
 const domain = domainMap[section] || 'Professional';
 const domainHref = domain === 'Personal' ? '/#personal' : '/#professional';
 const active = domain === 'Personal' ? 'personal' : 'professional';

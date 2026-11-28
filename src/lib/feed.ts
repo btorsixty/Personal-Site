@@ -1,8 +1,8 @@
 import { getCollection } from 'astro:content';
-import { postUrl } from './posts';
+import { postUrl, isVisible } from './posts';
 
 /** Where an item lives on the site; matches the homepage card it belongs to. */
-export type Group = 'longform' | 'short-articles' | 'collaborations' | 'musings' | 'projects' | 'personal-projects';
+export type Group = 'longform' | 'short-articles' | 'collaborations' | 'musings' | 'album-reviews' | 'projects' | 'personal-projects';
 
 export interface FeedItem {
   title: string;
@@ -20,11 +20,12 @@ const POST_TYPE: Record<string, string> = {
   'short-articles': 'Short Article',
   collaborations: 'Collaboration',
   musings: 'Musing',
+  'album-reviews': 'Album Review',
 };
 
 /** Every published post and project, newest first. */
 export async function getFeed(): Promise<FeedItem[]> {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const posts = await getCollection('posts', isVisible);
   const projects = await getCollection('projects', ({ data }) => !data.draft);
   const items: FeedItem[] = [
     ...posts.map((p) => ({

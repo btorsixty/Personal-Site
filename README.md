@@ -20,7 +20,7 @@ output directory `dist`).
 ## Add a post (also browser only)
 
 1. On github.com, open `src/content/posts/` and the folder for the section you want
-   (`longform`, `short-articles`, `collaborations`, or `musings`).
+   (`longform`, `short-articles`, `collaborations`, `musings`, or `album-reviews`).
 2. Click **Add file → Create new file**. Name it something like `my-post.md`.
 3. Paste this at the top, edit it, then write your post below:
 

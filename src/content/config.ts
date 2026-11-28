@@ -5,7 +5,7 @@ const posts = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
-    section: z.enum(['longform', 'short-articles', 'collaborations', 'musings']),
+    section: z.enum(['longform', 'short-articles', 'collaborations', 'musings', 'album-reviews']),
     category: z.string().optional(),
     dek: z.string().optional(),
     draft: z.boolean().default(false),

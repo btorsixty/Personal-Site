@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FilterBar from '../../components/FilterBar.astro';
 import { getCollection } from 'astro:content';
-import { postUrl } from '../../lib/posts';
+import { postUrl, isVisible } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const sections = [
@@ -10,8 +10,9 @@ export async function getStaticPaths() {
     { slug: 'short-articles', title: 'Short Articles', domain: 'Professional', intro: 'Small subject hits, Tips, Quick Guides.' },
     { slug: 'collaborations', title: 'Collaborations', domain: 'Professional', intro: 'Pieces, Interviews, Builds with Industry Friends and Experts.' },
     { slug: 'musings', title: 'Musings', domain: 'Personal', intro: "Short posts, longform pieces on things that interest me, and a few Told Ya So's here and there." },
+    { slug: 'album-reviews', title: 'Album Reviews', domain: 'Personal', intro: 'Old albums, played front to back again and written up.' },
   ];
-  const all = await getCollection('posts', ({ data }) => !data.draft);
+  const all = await getCollection('posts', isVisible);
   return sections.map((s) => {
     const posts = all
       .filter((p) => p.data.section === s.slug)

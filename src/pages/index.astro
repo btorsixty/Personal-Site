@@ -154,6 +154,17 @@ const ext = (i) => (i.external ? { target: '_blank', rel: 'noopener' } : {});
           </ul>
         </div>
         <div class="cat glass reveal">
+          <a href="/album-reviews" class="cat-link">
+            <h3>Album Reviews</h3>
+            <p>Old albums, played front to back again and written up.</p>
+          </a>
+          <ul class="entries">
+            {latest('album-reviews').length ? latest('album-reviews').map((i) => (
+              <li><a href={i.url} {...ext(i)}><span class="d">{fmtMonth(i.date)}</span><span>{i.title}</span></a></li>
+            )) : <li class="none">Nothing here yet</li>}
+          </ul>
+        </div>
+        <div class="cat glass reveal">
           <a href="/personal-projects" class="cat-link">
             <h3>Personal Projects</h3>
             <p>Projects that I'm working on, both digital and irl. Could be a github link, could be my yard, who knows.</p>
@@ -164,10 +175,6 @@ const ext = (i) => (i.external ? { target: '_blank', rel: 'noopener' } : {});
             )) : <li class="none">Nothing here yet</li>}
           </ul>
         </div>
-        <a href="/about" class="cat glass reveal">
-          <h3>About Me</h3>
-          <p>The longer story that nobody asked for.</p>
-        </a>
       </div>
     </section>
   </main>
