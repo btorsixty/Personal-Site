@@ -1,10 +1,10 @@
 ---
-const { categories = [], years = [] } = Astro.props;
+const { categories = [], years = [], label = 'Category' } = Astro.props;
 ---
 <div class="wrap filters reveal">
   {categories.length > 0 && (
     <div class="filter-group">
-      <span class="glabel">Category</span>
+      <span class="glabel">{label}</span>
       <button class="chip-btn active" data-type="cat" data-value="all">All</button>
       {categories.map((c) => (
         <button class="chip-btn" data-type="cat" data-value={c}>{c}</button>

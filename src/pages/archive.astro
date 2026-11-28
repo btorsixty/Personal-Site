@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FilterBar from '../components/FilterBar.astro';
+import { getFeed, fmtMonth } from '../lib/feed';
+
+const items = await getFeed();
+const order = ['Longform', 'Short Article', 'Collaboration', 'Project', 'Musing', 'Personal Project'];
+const types = order.filter((t) => items.some((i) => i.type === t));
+const years = [...new Set(items.map((i) => new Date(i.date).getUTCFullYear()))].sort((a, b) => b - a);
+---
+<BaseLayout title="Archive — Ben L Torres" description="Every post and project on the site, newest first." active="archive">
+  <header class="wrap page-head reveal">
+    <div class="crumb">
+      <a href="/">Home</a><span class="sep">/</span>
+      <span class="here">Archive</span>
+    </div>
+    <h1>Archive</h1>
+    <p class="intro">Every post and project on the site, newest first.</p>
+  </header>
+
+  <FilterBar categories={types} years={years} label="Type" />
+
+  <main class="wrap list">
+    {items.map((i) => (
+      <a
+        href={i.url}
+        class="entry reveal"
+        data-tag={i.type}
+        data-year={String(new Date(i.date).getUTCFullYear())}
+        target={i.external ? '_blank' : null}
+        rel={i.external ? 'noopener' : null}
+      >
+        <span class="date">{fmtMonth(i.date)}</span>
+        <div class="body">
+          <h2>{i.title}</h2>
+          {i.summary && <p>{i.summary}</p>}
+        </div>
+        <span class="etag">{i.type}</span>
+      </a>
+    ))}
+  </main>
+</BaseLayout>

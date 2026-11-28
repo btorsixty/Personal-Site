@@ -1,14 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
-import { postUrl } from '../lib/posts';
+import { getFeed, fmtMonth } from '../lib/feed';
 import { Image } from 'astro:assets';
 import portrait from '../assets/ben-piano.jpg';
-const recent = (await getCollection('posts', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 4);
-const fmt = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-const sectionName = { longform: 'Longform', 'short-articles': 'Short Article', collaborations: 'Collaboration', musings: 'Musing' };
+const feed = await getFeed();
+const recent = feed.slice(0, 6);
+const latest = (group, n = 2) => feed.filter((i) => i.group === group).slice(0, n);
+const ext = (i) => (i.external ? { target: '_blank', rel: 'noopener' } : {});
 ---
 <BaseLayout
   title="Ben L Torres — GRC, Builder, Cultural Vagabond"
@@ -63,20 +61,21 @@ const sectionName = { longform: 'Longform', 'short-articles': 'Short Article', c
       <section class="recent wrap" id="recent" aria-labelledby="recent-title">
         <div class="domain-head reveal">
           <div class="label">Latest</div>
-          <h2 id="recent-title">Recent publications</h2>
+          <h2 id="recent-title">Recently published</h2>
         </div>
         <div class="list">
-          {recent.map((p) => (
-            <a href={postUrl(p)} class="entry reveal">
-              <span class="date">{fmt(p.data.date)}</span>
+          {recent.map((i) => (
+            <a href={i.url} class="entry reveal" {...ext(i)}>
+              <span class="date">{fmtMonth(i.date)}</span>
               <div class="body">
-                <h3>{p.data.title}</h3>
-                {p.data.dek && <p>{p.data.dek}</p>}
+                <h3>{i.title}</h3>
+                {i.summary && <p>{i.summary}</p>}
               </div>
-              <span class="etag">{p.data.category || sectionName[p.data.section]}</span>
+              <span class="etag">{i.type}</span>
             </a>
           ))}
         </div>
+        <a href="/archive" class="see-all reveal">See everything in the archive &rarr;</a>
       </section>
     )}
 
@@ -87,24 +86,52 @@ const sectionName = { longform: 'Longform', 'short-articles': 'Short Article', c
       </div>
 
       <div class="cat-grid">
-        <a href="/longform" class="cat glass reveal">
-          <h3>Longform</h3>
-          <p>Case studies, Opinion Papers, Deep Research</p>
-        </a>
-        <a href="/short-articles" class="cat glass reveal">
-          <h3>Short Articles</h3>
-          <p>Small subject hits, Tips, Quick Guides</p>
-        </a>
-        <a href="/collaborations" class="cat glass reveal">
-          <h3>Collaborations</h3>
-          <p>Pieces, Interviews, Builds with Industry Friends and Experts</p>
-        </a>
+        <div class="cat glass reveal">
+          <a href="/longform" class="cat-link">
+            <h3>Longform</h3>
+            <p>Case studies, Opinion Papers, Deep Research</p>
+          </a>
+          <ul class="entries">
+            {latest('longform').length ? latest('longform').map((i) => (
+              <li><a href={i.url} {...ext(i)}><span class="d">{fmtMonth(i.date)}</span><span>{i.title}</span></a></li>
+            )) : <li class="none">Nothing here yet</li>}
+          </ul>
+        </div>
+        <div class="cat glass reveal">
+          <a href="/short-articles" class="cat-link">
+            <h3>Short Articles</h3>
+            <p>Small subject hits, Tips, Quick Guides</p>
+          </a>
+          <ul class="entries">
+            {latest('short-articles').length ? latest('short-articles').map((i) => (
+              <li><a href={i.url} {...ext(i)}><span class="d">{fmtMonth(i.date)}</span><span>{i.title}</span></a></li>
+            )) : <li class="none">Nothing here yet</li>}
+          </ul>
+        </div>
+        <div class="cat glass reveal">
+          <a href="/collaborations" class="cat-link">
+            <h3>Collaborations</h3>
+            <p>Pieces, Interviews, Builds with Industry Friends and Experts</p>
+          </a>
+          <ul class="entries">
+            {latest('collaborations').length ? latest('collaborations').map((i) => (
+              <li><a href={i.url} {...ext(i)}><span class="d">{fmtMonth(i.date)}</span><span>{i.title}</span></a></li>
+            )) : <li class="none">Nothing here yet</li>}
+          </ul>
+        </div>
       </div>
 
-      <a href="/projects" class="cac glass reveal">
-        <h3>Projects</h3>
-        <p class="cac-sub">Terraform Builds, control modules, compliance you can apply.</p>
-      </a>
+      <div class="cac glass reveal">
+        <a href="/projects" class="cat-link">
+          <h3>Projects</h3>
+          <p class="cac-sub">Terraform Builds, control modules, compliance you can apply.</p>
+        </a>
+        <ul class="entries">
+          {latest('projects', 3).map((i) => (
+            <li><a href={i.url} {...ext(i)}><span class="d">{fmtMonth(i.date)}</span><span>{i.title}</span></a></li>
+          ))}
+        </ul>
+      </div>
     </section>
 
     <section class="domain personal wrap" id="personal">
@@ -115,14 +142,28 @@ const sectionName = { longform: 'Longform', 'short-articles': 'Short Article', c
       </div>
 
       <div class="cat-grid">
-        <a href="/musings" class="cat glass reveal">
-          <h3>Musings</h3>
-          <p>Short posts, longform pieces on things that interest me, and a few Told Ya So's here and there.</p>
-        </a>
-        <a href="/personal-projects" class="cat glass reveal">
-          <h3>Personal Projects</h3>
-          <p>Projects that I'm working on, both digital and irl. Could be a github link, could be my yard, who knows.</p>
-        </a>
+        <div class="cat glass reveal">
+          <a href="/musings" class="cat-link">
+            <h3>Musings</h3>
+            <p>Short posts, longform pieces on things that interest me, and a few Told Ya So's here and there.</p>
+          </a>
+          <ul class="entries">
+            {latest('musings').length ? latest('musings').map((i) => (
+              <li><a href={i.url} {...ext(i)}><span class="d">{fmtMonth(i.date)}</span><span>{i.title}</span></a></li>
+            )) : <li class="none">Nothing here yet</li>}
+          </ul>
+        </div>
+        <div class="cat glass reveal">
+          <a href="/personal-projects" class="cat-link">
+            <h3>Personal Projects</h3>
+            <p>Projects that I'm working on, both digital and irl. Could be a github link, could be my yard, who knows.</p>
+          </a>
+          <ul class="entries">
+            {latest('personal-projects').length ? latest('personal-projects').map((i) => (
+              <li><a href={i.url} {...ext(i)}><span class="d">{fmtMonth(i.date)}</span><span>{i.title}</span></a></li>
+            )) : <li class="none">Nothing here yet</li>}
+          </ul>
+        </div>
         <a href="/about" class="cat glass reveal">
           <h3>About Me</h3>
           <p>The longer story that nobody asked for.</p>

@@ -1,11 +1,15 @@
 ---
+// active: 'professional' | 'personal' | 'projects' | 'archive'
 const { active = '' } = Astro.props;
+const cls = (key: string, extra = '') => [active === key ? 'active' : '', extra].filter(Boolean).join(' ') || undefined;
 ---
 <nav class="nav glass">
   <a href="/" class="brand">Ben L Torres</a>
   <div class="nav-links">
-    <a href="/#professional" class={active === 'professional' ? 'active' : ''}>Professional</a>
-    <a href="/#personal" class={active === 'personal' ? 'active' : ''}>Personal</a>
+    <a href="/#professional" class={cls('professional', 'wide')}>Professional</a>
+    <a href="/#personal" class={cls('personal', 'wide')}>Personal</a>
+    <a href="/projects" class={cls('projects')}>Projects</a>
+    <a href="/archive" class={cls('archive')}>Archive</a>
     <a href="/#contact" class="cta">Get in touch</a>
   </div>
 </nav>
