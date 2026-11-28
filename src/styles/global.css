@@ -352,7 +352,6 @@
   .tracklist .track-body p+p{margin-top:12px}
   .tracklist .track-body{min-width:0}
   .prose .tracklist h3{margin:2px 0 8px;font-size:1.26rem;line-height:1.3;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
-  .tracklist .track-len{font-family:var(--serif);font-size:.84rem;font-weight:400;color:var(--mist-dim);font-variant-numeric:tabular-nums}
   .tracklist .track-body p{margin:0;font-size:.98rem;line-height:1.66;color:var(--mist-dim)}
   .tracklist .track-rank{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px 9px;border-radius:12px;
     border:1px dashed rgba(143,208,168,.4);font-family:var(--serif);text-align:center}
