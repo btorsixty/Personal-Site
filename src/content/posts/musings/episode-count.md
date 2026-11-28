@@ -1,6 +1,6 @@
 ---
 title: "Spoiler-Free"
-date: 2026-11-25
+date: 2026-10-25
 section: musings
 dek: "On racing through the back half of a season, doing the math on what's left, and the small toggle that would let viewers stop counting. An Open Letter."
 draft: false
