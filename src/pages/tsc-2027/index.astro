@@ -51,7 +51,7 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
           <p class="xw-colhead">2017 criteria <span>33</span></p>
           {oldBySeries.map((g) => (
             <div class="xw-group">
-              <p class="xw-ghead"><b>{g.s}</b> {g.name}</p>
+              <p class="xw-ghead"><b>{g.s}</b> <span class="xw-gname">{g.name}</span></p>
               {g.items.map((o) => (
                 <button type="button" class="xw-node" data-side="old" data-id={o.id} aria-pressed="false">
                   <span class="xw-id">{o.id}</span><span class="xw-name">{o.name}</span>
@@ -65,7 +65,7 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
           <p class="xw-colhead">2027 criteria <span>20</span></p>
           {newBySeries.map((g) => (
             <div class={`xw-group s-${g.s}`}>
-              <p class="xw-ghead"><b>{g.s}</b> {g.name}</p>
+              <p class="xw-ghead"><b>{g.s}</b> <span class="xw-gname">{g.name}</span></p>
               {g.items.map((n) => (
                 <button type="button" class={`xw-node s-${n.series}`} data-side="new" data-id={n.id} data-ai={n.ai.length} aria-pressed="false">
                   <span class="xw-id">{n.id}</span><span class="xw-name">{n.name}</span>
@@ -198,10 +198,12 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
 
     function showDetail(sel) {
       flow.querySelectorAll('.xw-node').forEach((el) => el.setAttribute('aria-pressed', String(!!sel && el.dataset.side === sel.side && el.dataset.id === sel.id)));
+      root.classList.toggle('xw-pinned', !!sel);
       if (!sel) { detail.innerHTML = emptyHTML; return; }
+      const close = '<button type="button" class="xw-close" aria-label="Close details">&times;</button>';
       if (sel.side === 'old') {
         const o = oldById[sel.id];
-        detail.innerHTML = `<p class="xw-dk">2017 &middot; ${esc(OLD_SERIES[o.series])}</p>
+        detail.innerHTML = close + `<p class="xw-dk">2017 &middot; ${esc(OLD_SERIES[o.series])}</p>
           <h3><span>${o.id}</span> ${esc(o.name)}</h3>
           ${o.note ? `<p class="xw-dnote">${esc(o.note)}</p>` : ''}
           <p class="xw-dk">Now lives in</p>
@@ -209,7 +211,7 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
       } else {
         const n = newById[sel.id];
         const src = links.filter((l) => l.to === n.id);
-        detail.innerHTML = `<p class="xw-dk">2027 &middot; ${esc(NEW_SERIES[n.series])}</p>
+        detail.innerHTML = close + `<p class="xw-dk">2027 &middot; ${esc(NEW_SERIES[n.series])}</p>
           <h3><span>${n.id}</span> ${esc(n.name)}</h3>
           <p>${esc(n.summary)}</p>
           ${n.isNew ? `<p class="xw-dnote">${esc(n.isNew)}</p>` : ''}
@@ -231,6 +233,7 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
       showDetail(pinned);
       paint(pinned);
     });
+    detail.addEventListener('click', (e) => { if (e.target.closest('.xw-close')) { pinned = null; showDetail(null); paint(null); } });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pinned) { pinned = null; showDetail(null); paint(null); } });
 
     const aiBtn = document.getElementById('xw-ai');
@@ -249,14 +252,11 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
     document.querySelectorAll('[data-view-btn]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.viewBtn)));
 
     document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => {
-      if (window.matchMedia('(max-width: 899px)').matches) setView('list');
-      else {
-        setView('flow');
-        pinned = { side: 'new', id: b.dataset.jump };
-        showDetail(pinned);
-        paint(pinned);
-        node('new', b.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      setView('flow');
+      pinned = { side: 'new', id: b.dataset.jump };
+      showDetail(pinned);
+      paint(pinned);
+      node('new', b.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'center' });
     }));
 
     new ResizeObserver(() => draw()).observe(flow);
@@ -340,6 +340,8 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
   .xw-ai-list li{position:relative;padding-left:18px}
   .xw-ai-list li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:2px;background:var(--ai);transform:rotate(45deg)}
 
+  .xw-close{display:none}
+
   /* list view */
   .xw-list{display:none;padding-bottom:30px}
   .xw[data-view="list"] .xw-flow{display:none}
@@ -381,11 +383,28 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
     .xw-detail{grid-column:1/-1;position:static;max-height:none;margin-top:24px}
   }
   @media(max-width:899px){
-    .xw-tabs{display:none}
-    .xw .xw-flow{display:none}
-    .xw .xw-list{display:block}
-    .xw-legend{display:none}
     .xw-lgroup{grid-template-columns:1fr}
+    .xw-legend{margin-left:0;font-size:.8rem;gap:12px}
+    /* compact flow: criterion numbers only, details in a bottom sheet */
+    .xw-flow{grid-template-columns:auto minmax(70px,1fr) auto;gap:0 6px;padding-bottom:20px}
+    .xw-col{gap:10px}
+    .xw-colhead{font-size:.92rem}
+    .xw-colhead span{display:block;margin:0}
+    .xw-gname{display:none}
+    .xw-node{padding:6px 9px;gap:6px;font-size:.84rem;align-items:center}
+    .xw-node .xw-name{display:none}
+    .xw-id{min-width:0}
+    .xw-old .xw-col,.xw-old{align-items:flex-start}
+    .xw-new{align-items:flex-end}
+    .xw-new .xw-colhead,.xw-new .xw-ghead{text-align:right}
+    .xw-aib{font-size:.66rem;padding:1px 5px}
+    .xw-detail{position:fixed;left:10px;right:10px;bottom:10px;top:auto;z-index:40;max-height:46vh;margin:0;padding:18px 18px 16px;
+      background:rgba(16,30,22,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      transform:translateY(calc(100% + 20px));transition:transform .3s ease;grid-column:auto}
+    .xw.xw-pinned .xw-detail{transform:none}
+    .xw-detail .xw-empty{display:none}
+    .xw-close{display:block;position:sticky;top:0;float:right;margin:-6px -6px 0 8px;width:34px;height:34px;border-radius:50%;
+      border:1px solid var(--glass-border);background:rgba(255,255,255,.06);color:var(--mist);font-size:1.3rem;line-height:1;cursor:pointer}
   }
   @media(max-width:520px){
     .xw-bar-row{grid-template-columns:3.6em minmax(0,1fr) 1.4em}
