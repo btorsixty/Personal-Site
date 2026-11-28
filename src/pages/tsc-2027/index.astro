@@ -7,7 +7,6 @@ import { OLD, NEW, OLD_SERIES, NEW_SERIES, AI_OTHER } from '../../data/tsc-cross
 const oldBySeries = Object.keys(OLD_SERIES).map((s) => ({ s, name: OLD_SERIES[s], items: OLD.filter((o) => o.series === s) }));
 const newBySeries = Object.keys(NEW_SERIES).map((s) => ({ s, name: NEW_SERIES[s], items: NEW.filter((n) => n.series === s) }));
 const sourcesOf = (id: string) => OLD.flatMap((o) => o.to.filter((t) => t.id === id).map((t) => ({ ...o, strength: t.strength })));
-const aiTotal = NEW.reduce((n, c) => n + c.ai.length, 0) + AI_OTHER.reduce((n, c) => n + c.ai.length, 0);
 const aiRows = [
   ...NEW.filter((c) => c.ai.length).map((c) => ({ id: c.id, name: c.name, group: NEW_SERIES[c.series], count: c.ai.length, common: true })),
   ...AI_OTHER.map((c) => ({ id: c.id, name: c.name, group: c.category, count: c.ai.length, common: false })),
@@ -32,13 +31,6 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
       <p class="xw-kicker">2017 common criteria to the proposed 2027 common criteria</p>
       <p class="intro">The proposed 2027 Trust Services Criteria cut the common criteria from 33 to 20 and regroup them into eight series. This map traces where each 2017 criterion ended up, so you can see what was merged, what was split apart and where the new AI points of focus landed. Select any criterion to follow it across.</p>
     </header>
-
-    <section class="wrap xw-stats" aria-label="The changes in numbers">
-      <div class="glass xw-stat reveal"><span class="xw-num">33 <i>&rarr;</i> 20</span><span class="xw-lab">Common criteria</span></div>
-      <div class="glass xw-stat reveal"><span class="xw-num">9 <i>&rarr;</i> 8</span><span class="xw-lab">Series, with vendor management promoted to its own</span></div>
-      <div class="glass xw-stat reveal"><span class="xw-num">{aiTotal}</span><span class="xw-lab">Points of focus that mention AI, by my count</span></div>
-      <div class="glass xw-stat reveal"><span class="xw-num">17 <i>&rarr;</i> 0</span><span class="xw-lab">COSO principles the criteria are built on</span></div>
-    </section>
 
     <main class="wrap">
       <div class="xw-bar">
@@ -286,13 +278,6 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
   .xw .page-head .intro{max-width:62ch}
   .xw-kicker{font-size:1.15rem;font-style:italic;color:var(--oak);margin:-4px 0 18px}
 
-  /* stats */
-  .xw-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-bottom:clamp(30px,5vw,48px)}
-  .xw-stat{padding:22px 22px 20px;display:flex;flex-direction:column;gap:8px}
-  .xw-num{font-size:clamp(1.8rem,3.4vw,2.4rem);font-weight:400;letter-spacing:-.01em;color:var(--mist);line-height:1.1}
-  .xw-num i{font-style:normal;color:var(--oak);font-size:.8em}
-  .xw-lab{font-size:.9rem;color:var(--mist-dim);line-height:1.45}
-
   /* toolbar */
   .xw-bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-bottom:22px}
   .xw-tabs{display:flex;gap:6px;padding:6px;border-radius:14px}
@@ -400,11 +385,9 @@ const payload = JSON.stringify({ OLD, NEW, OLD_SERIES, NEW_SERIES }).replace(/</
     .xw .xw-flow{display:none}
     .xw .xw-list{display:block}
     .xw-legend{display:none}
-    .xw-stats{grid-template-columns:1fr 1fr}
     .xw-lgroup{grid-template-columns:1fr}
   }
   @media(max-width:520px){
-    .xw-stats{grid-template-columns:1fr}
     .xw-bar-row{grid-template-columns:3.6em minmax(0,1fr) 1.4em}
     .xw-bar-track{display:none}
   }
