@@ -183,7 +183,7 @@
 
   /* ---- list / index page ---- */
   .nav-links a.active{color:var(--mist)}
-  .page-head{padding:clamp(58px,10vw,118px) 0 clamp(26px,4vw,42px)}
+  .page-head{padding-block:clamp(58px,10vw,118px) clamp(26px,4vw,42px)}
   .crumb{font-family:var(--serif);font-size:.92rem;
     color:var(--mist-dim);margin:0 0 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .crumb a{color:var(--mist-dim);text-decoration:none;transition:color .25s}
