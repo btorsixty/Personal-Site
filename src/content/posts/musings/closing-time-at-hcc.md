@@ -3,7 +3,7 @@ title: "Closing Time at HCC"
 date: 2026-12-31
 section: musings
 dek: "My Third Place Eulogy"
-draft: true
+draft: false
 ---
 
 December 30, 2026 was the last night the Tennis & Pickleball Center at Hillsborough Community College (HCC) would be open to the public. It’s tucked in beside Steinbrenner Field, across Dale Mabry from Raymond James Stadium, and when I got there that evening for the final court hours and celebration that had been planned, the sun had already set, construction crews were already circling and the lots were already filling up. Typically, walking in after sunset meant navigating some broken lights and dark courts, and trying to get your reservation to be on one of the “good courts,” but today the thought rolled over me, because the day was as much a celebration as it was a funeral. I wouldn’t have guessed the last time would come on a cold winter night, but then again, after all the hemming and hawing, it stopped feeling like this day would ever really come, at all.
