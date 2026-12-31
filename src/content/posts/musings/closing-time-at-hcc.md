@@ -41,3 +41,5 @@ So the games will keep going at the other courts across the area, and the group 
 But the last games have been played at HCC. As I’m finishing this piece, I’m sure that construction crew has descended like vultures onto the courts and are already jackhammering it to pieces. The chapter has been closed on what was an incredible Third Place that fell into my life some four-odd years ago. It’s time to find the next place, because to me, HCC validated Oldenburg’s thesis that having your Third Place is enrichment to your life in a way that your first or second can’t do.
 
 The next time I park there, it’ll probably be with a ticket to a Rays game in hand and a seat somewhere above where the courts used to be, and I expect I’ll spend at least an inning trying to work out exactly where beneath me I used to play.
+
+<figure><img src="/images/musings/hcc/hcc-weasels-group.jpg" alt="The Space Weasels, ten players dressed in black, posing together at the HCC courts on a sunny day" width="1280" height="954" loading="lazy" /><figcaption>The Weasels, dressed for a funeral.</figcaption></figure>
