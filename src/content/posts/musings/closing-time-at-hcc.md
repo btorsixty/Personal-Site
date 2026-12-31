@@ -12,7 +12,7 @@ The whole place was officially scheduled for demolition, Hitchhiker’s Guide st
 
 There were more than a few stays of execution, and more than one premature funeral thrown on the word of somebody who’d heard from somebody else that their cousin was on the demo team and it was a done deal. At some point it felt like it might simply never happen, and then the official notice came down, swift and unceremonious: HCC would be bowled over, and the doors would close on December 30.
 
-<figure><img src="/images/musings/hcc/hcc-construction.jpg" alt="Pile drivers and cranes working in the HCC parking lot at dusk, seen through a windshield on the drive in" width="1600" height="1205" loading="lazy" /></figure>
+<figure><img src="/images/musings/hcc/hcc-construction.jpg" alt="Pile drivers and cranes working in the HCC parking lot at dusk, seen through a windshield on the drive in" width="1600" height="1205" loading="lazy" /><figcaption>Construction crews actively working on the final night.</figcaption></figure>
 
 When I sat down to write about what this place has meant to me, and many others, the phrase I kept reaching for was “third place,” a phrase that’s been around for a while, but I hadn’t done much research behind its origin despite knowing its intent.
 
