@@ -311,6 +311,7 @@
   .prose figure .ph{aspect-ratio:16/9;border-radius:16px;border:1px solid var(--glass-border);
     background:linear-gradient(140deg,rgba(143,208,168,.1),rgba(199,154,104,.08));display:flex;align-items:center;
     justify-content:center;color:var(--mist-dim);font-family:var(--serif);font-size:.78rem;}
+  .prose figure img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--glass-border)}
   .prose figure figcaption{font-size:.84rem;color:var(--mist-dim);margin-top:12px;text-align:center;font-style:italic}
   .article-foot{max-width:720px;margin:0 auto;padding-block:30px clamp(58px,8vw,88px);padding-inline:28px;
     border-top:1px solid var(--glass-border)}
