@@ -42,4 +42,4 @@ But the last games have been played at HCC. As I’m finishing this piece, I’m
 
 The next time I park there, it’ll probably be with a ticket to a Rays game in hand and a seat somewhere above where the courts used to be, and I expect I’ll spend at least an inning trying to work out exactly where beneath me I used to play.
 
-<figure><img src="/images/musings/hcc/hcc-weasels-group.jpg" alt="The Space Weasels, ten players dressed in black, posing together at the HCC courts on a sunny day" width="1280" height="954" loading="lazy" /><figcaption>The Weasels, dressed for a funeral.</figcaption></figure>
+<figure><img src="/images/musings/hcc/hcc-weasels-group.jpg" alt="The Space Weasels, ten players dressed in black, posing together at the HCC courts on a sunny day" width="1280" height="954" loading="lazy" /><figcaption>Space Weasels, signing out from HCC</figcaption></figure>
